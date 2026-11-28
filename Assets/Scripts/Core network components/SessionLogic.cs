@@ -22,6 +22,8 @@ public class SessionLogic : MonoBehaviour
 
     [SerializeField] public static string PlayerName;
 
+    [SerializeField] GameObject WarningUI;
+
     private bool isCreatingSession;
 
     private void Start()
@@ -73,7 +75,10 @@ public class SessionLogic : MonoBehaviour
             return;
 
         if (SessionName.IsNullOrEmpty() || PlayerName.IsNullOrEmpty())
+        {
+            WarningUI.SetActive(true);
             return;
+        }
 
         isCreatingSession = true;
 
