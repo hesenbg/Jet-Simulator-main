@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
+
 public class LobbyUI : MonoBehaviour
 {
     [Header("Instances")]
@@ -11,8 +11,8 @@ public class LobbyUI : MonoBehaviour
     [SerializeField] RectTransform RedTeamNameParent;
     [SerializeField] RectTransform BlueTeamNameParent;
 
-    [SerializeField] List<TextMeshProUGUI> RedTeamList;
-    [SerializeField] List<TextMeshProUGUI> BlueTeamList;
+    [SerializeField] List<LobbySlot> RedTeamSlots;
+    [SerializeField] List<LobbySlot> BlueTeamSlots;
 
     bool HasGameStarted;
 
@@ -22,11 +22,11 @@ public class LobbyUI : MonoBehaviour
 
         GameEvent_Data.Instance.OnLocalPlayerJoined += OnJoined;
 
-        RedTeamList.Clear();
-        RedTeamList.AddRange(RedTeamNameParent.GetComponentsInChildren<TextMeshProUGUI>(true));
+        RedTeamSlots.Clear();
+        RedTeamSlots.AddRange(RedTeamNameParent.GetComponentsInChildren<LobbySlot>(true));
 
-        BlueTeamList.Clear();
-        BlueTeamList.AddRange(BlueTeamNameParent.GetComponentsInChildren<TextMeshProUGUI>(true));
+        BlueTeamSlots.Clear();
+        BlueTeamSlots.AddRange(BlueTeamNameParent.GetComponentsInChildren<LobbySlot>(true));
     }
 
     private void OnJoined()
@@ -34,36 +34,40 @@ public class LobbyUI : MonoBehaviour
         HasGameStarted = true;
     }
 
-
     private void UpdateSides()
     {
-        foreach (var text in BlueTeamList)
-            text.text = string.Empty;
-
-        foreach (var text in RedTeamList)
-            text.text = string.Empty;
-
+        // blue side
         int i = 0;
-        foreach (var name in lobby.BlueSide)
+        foreach (var pair in lobby.BlueSide)
         {
-            BlueTeamList[i].text = name.ToString();
+            if (i >= BlueTeamSlots.Count)
+                break;
+
+            BlueTeamSlots[i].EnableData(pair.Value.Name.ToString(), pair.Value.IsReady ? "Ready" : "Not Ready");
             i++;
         }
 
+        for (; i < BlueTeamSlots.Count; i++)
+            BlueTeamSlots[i].EnableEmpty();
+
+        // red side
         int y = 0;
-        foreach (var name in lobby.RedSide)
+        foreach (var pair in lobby.RedSide)
         {
-            RedTeamList[y].text = name.ToString();
+            if (y >= RedTeamSlots.Count)
+                break;
+
+            RedTeamSlots[y].EnableData(pair.Value.Name.ToString(), pair.Value.IsReady ? "Ready" : "Not Ready");
             y++;
         }
+
+        for (; y < RedTeamSlots.Count; y++)
+            RedTeamSlots[y].EnableEmpty();
     }
 
     private void FixedUpdate()
     {
         if (HasGameStarted)
-        {
             UpdateSides();
-        }
-
     }
 }

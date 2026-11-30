@@ -89,6 +89,9 @@ public class Spawner : MonoBehaviour, Fusion.INetworkRunnerCallbacks
 
     public async void CreateSession(string roomName)
     {
+
+        Debug.Log(roomName);
+
         if (Sessions.Exists(s => s.Name == roomName))
         {
             Debug.LogError($"Session '{roomName}' already exists");
@@ -110,11 +113,12 @@ public class Spawner : MonoBehaviour, Fusion.INetworkRunnerCallbacks
 
         if (!result.Ok)
         {
-            Debug.LogError($"Failed to create session: {result.ShutdownReason}");
+            Debug.LogError($"Failed to create session: {result.ErrorMessage}");
             Destroy(sceneManager);
             Destroy(_runner);
             _runner = null;
             JoinSessionList();
+            //SceneManager.LoadScene(0);
         }
     }
 

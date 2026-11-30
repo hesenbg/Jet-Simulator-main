@@ -56,6 +56,14 @@ public class LobbyLogic : NetworkBehaviour
 
     public void SetBlueSide() => RPC_SetBlueSide(SessionLogic.PlayerName);
 
+    public PlayerPropeties GetLocalPlayerProperties()
+    {
+        if (RedSide.TryGet(Runner.LocalPlayer, out PlayerPropeties props) || BlueSide.TryGet(Runner.LocalPlayer, out props))
+            return props;
+
+        return default;
+    }
+
     public void SetPlayerSides()
     {
         foreach (Transform player in GameEvent_Data.Instance.PlayerInstances)
