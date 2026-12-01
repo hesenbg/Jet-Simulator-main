@@ -11,6 +11,10 @@ public class LobbySlot : MonoBehaviour
 
     [SerializeField] TextMeshProUGUI dataReadyness;
 
+    [SerializeField] TextMeshProUGUI Ping;
+
+    [SerializeField] TextMeshPro GamePhase;
+
 
     public void EnableData(string playerName, string Readyness)
     {

@@ -13,6 +13,9 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] GameObject DeadScreen;
 
+    [SerializeField] Settings data;
+
+
     private void Start()
     {
         GameEvent_Data.Instance.CurrentPhase = GamePhase.Session;

@@ -46,6 +46,8 @@ public class CombatSystem : NetworkBehaviour
 
             if (Object.TryGetComponent<Missile>(out Missile Missle))
             {
+                Missle.EjectPos = transform.position;
+                Missle.Ownername = SessionLogic.PlayerName;
                 Missle.SetTarget(targetId);
             }
 
