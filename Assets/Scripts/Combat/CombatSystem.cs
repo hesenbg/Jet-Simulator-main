@@ -16,7 +16,7 @@ public class CombatSystem : NetworkBehaviour
 
     [SerializeField] RadarDetectable LockedJet;
 
-    [Networked] public FlareState CurrentFlareState {  get;  set; }
+    [Networked] public FlareState CurrentFlareState { get; set; }
 
     Action OnShoot;
 
@@ -135,15 +135,24 @@ public class CombatSystem : NetworkBehaviour
         {
             jet.SetLockState(LockState.NoLock);
             GameEvent_Data.Instance.SetLockedJet(null);
-            LockProgress = 0;
             return;
         }
 
-        LockProgress = Mathf.Min(1, LockProgress + JetRCSintersectValue * CombatData.LockSpeed * Runner.DeltaTime);
+        float DistanceFactor = Mathf.Clamp01(1 - direction.magnitude / CombatData.MaxLockDistance) * CombatData.DistanceFactorAmp;
 
-        jet.SetLockState(LockProgress >= 1 ? LockState.Locked : LockState.Locking);
+        LockProgress = Mathf.Min(1, LockProgress + JetRCSintersectValue * DistanceFactor * CombatData.LockSpeed * Runner.DeltaTime);
 
-        jet.SetLockProgress(LockProgress);               
+
+        Debug.Log(LockProgress);
+
+        if (LockProgress <=CombatData.LockMinThreshold)
+            jet.SetLockState(LockState.NoLock);
+        else if (LockProgress >= CombatData.LockMinThreshold && LockProgress  <1)
+            jet.SetLockState(LockState.Locking);
+        else if(LockProgress >=1)
+            jet.SetLockState(LockState.Locked);
+
+        jet.SetLockProgress(LockProgress);
 
         if (jet.State != LockState.NoLock)
         {

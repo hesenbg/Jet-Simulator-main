@@ -2,6 +2,7 @@ using Fusion;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using UnityEngine;
 using UnityEngine.UI;
 using WebSocketSharp;
@@ -69,20 +70,32 @@ public class SessionLogic : MonoBehaviour
         canvas.gameObject.SetActive(false);
     }
 
-    public void CreateSession()
+    private void CheckWarning()
     {
-        if (isCreatingSession)
-            return;
-
         if (SessionName.IsNullOrEmpty() || PlayerName.IsNullOrEmpty())
         {
             WarningUI.SetActive(true);
             return;
         }
+    }
+
+    public void CreateSession()
+    {
+        if (isCreatingSession)
+            return;
+
+        CheckWarning();
 
         isCreatingSession = true;
 
         StartCoroutine(CreateSessionDelayed());
+    }
+
+
+    public void JoinSession(string roomname)
+    {
+        CheckWarning();
+        NetworkSpawner.JoinSession(roomname);
     }
 
     private IEnumerator CreateSessionDelayed()
@@ -136,7 +149,7 @@ public class SessionLogic : MonoBehaviour
 
                 startButton.onClick.AddListener(() =>
                 {
-                    NetworkSpawner.JoinSession(roomName);
+                    JoinSession(roomName);
                 });
 
                 index++;

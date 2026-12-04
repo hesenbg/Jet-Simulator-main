@@ -7,8 +7,4 @@ public class NetworkedPlayer : NetworkBehaviour
 
     [Networked] public bool IsReady { get; set; }
 
-    public override void Spawned()
-    {
-        
-    }
 }

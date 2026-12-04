@@ -14,11 +14,20 @@ public class CombatData : ScriptableObject
 
     [SerializeField] float radarDetectionSize;
 
+    [SerializeField] float lockMinThreshold;
+
+    [SerializeField] float distanceFactorAmp;
+
     [SerializeField, FormerlySerializedAs("FlareCooldown")] float flareCooldown;
 
     [SerializeField, FormerlySerializedAs("TimeBetweenFlareBursts")] float timeBetweenFlareBursts;
 
     [SerializeField, FormerlySerializedAs("NumberOfBurst")] int numberOfBurst;
+
+
+    public float DistanceFactorAmp => distanceFactorAmp;
+
+    public float LockMinThreshold => lockMinThreshold;
 
     public float LockSpeed => lockSpeed;
 
