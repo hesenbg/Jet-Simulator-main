@@ -5,7 +5,7 @@ public class JetPhysics : NetworkBehaviour
 {
     [Header("Components")]
     public Rigidbody rb { get; private set; }
-    [SerializeField] GameObject MeshObject;
+    [SerializeField] private GameObject MeshObject;
 
     [Header("Parameters")]
     [SerializeField] JetParameters Data;
@@ -13,7 +13,8 @@ public class JetPhysics : NetworkBehaviour
     [Header("Inputs")]
 
     public bool HasInput;
-
+    
+    
     [Networked] public JetState State {  get; private set; }
 
     [Header("Debug - Networked Values")]
@@ -97,7 +98,7 @@ public class JetPhysics : NetworkBehaviour
         GameEvent_Data.Instance.PlayerInstances.Remove(transform);
     }
 
-    public void SetIputs(float Thrust, float Yaw, float Pitch, float Roll)
+    public void SetInputs(float Thrust, float Yaw, float Pitch, float Roll)
     {
         this.Thrust = Thrust;
         this.Yaw = Yaw;
