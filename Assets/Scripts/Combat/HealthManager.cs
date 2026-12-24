@@ -14,6 +14,8 @@ public abstract class HealthManager : NetworkBehaviour
 
     protected Action<float, Vector3> OnDamageDone;
 
+    protected DeathData data;
+
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
     public void RPC_ApplyDamage(float damage, float Multipiler, Vector3 pos)
     {

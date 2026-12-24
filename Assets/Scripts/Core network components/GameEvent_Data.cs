@@ -6,6 +6,22 @@ using UnityEngine.Rendering;
 
 public enum Side { Red, Blue, Neutral }
 
+public struct DeathData
+{
+    public DeathData(string eliminated, float distance, float damage)
+    {
+        Eliminated = eliminated;
+        Distance = distance;
+        Damage = damage;
+    }
+
+    public string Eliminated;
+
+    public float Distance;
+
+    public float Damage;
+}
+
 public class GameEvent_Data : MonoBehaviour
 {
     public static GameEvent_Data Instance;
@@ -21,6 +37,7 @@ public class GameEvent_Data : MonoBehaviour
     public List<Transform> PlayerInstances;
     public List<RadarDetectable> radarDetectables;
     public GamePhase CurrentPhase;
+    public DeathData LastDeathData;
 
     [Header("Events")]
     public Action OnLocalPlayerJoined;
@@ -46,6 +63,8 @@ public class GameEvent_Data : MonoBehaviour
 
         Manager = GetComponent<GameManager>();
     }
+
+    public void SetDeathData(DeathData data) => LastDeathData = data;
 
     public void AddRadarDetectable(RadarDetectable radarDetectable) => radarDetectables.Add(radarDetectable);
 

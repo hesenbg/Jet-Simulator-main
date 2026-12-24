@@ -9,7 +9,11 @@ public class Missile : NetworkBehaviour
     [SerializeField] Rigidbody rb;
     [SerializeField] float speed = 30f;
     [SerializeField] float turnSpeed = 180f;
-    [SerializeField] float navigationConstant = 4f;
+    [SerializeField] float navigationConstant = 3f;
+
+    public Vector3 EjectPos;
+
+    public string Ownername;
 
     [SerializeField] Transform Parent;
 
@@ -41,7 +45,7 @@ public class Missile : NetworkBehaviour
         if (cone == null)
             cone = GetComponent<VisionCone>();
 
-        NoTargetTimer = TickTimer.CreateFromSeconds(Runner, 3f);
+        NoTargetTimer = TickTimer.CreateFromSeconds(Runner, 1.5f);
 
         if (audioSource != null && audioClip != null)
             audioSource.PlayOneShot(audioClip, 1f);
@@ -202,6 +206,7 @@ public class Missile : NetworkBehaviour
 
         hasHit = true;
         targetHm.RPC_ApplyLethalDamage();
+        GameEvent_Data.Instance.SetDeathData(new DeathData(Ownername, Vector3.Distance(transform.position, EjectPos)/1000, 100));
         Runner.Despawn(Object);
     }
 }

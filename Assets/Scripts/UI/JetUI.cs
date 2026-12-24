@@ -28,8 +28,41 @@ public class JetUI : MonoBehaviour
 
     [SerializeField] Image TargetLockImage;
 
-    [Header("Ally List")]
-    [SerializeField] RectTransform parent;
+    [Header("Player propeties")]
+    [SerializeField] Canvas PlayerNames;
+    [SerializeField] RectTransform NamePrefab;
+
+    Dictionary<Transform, RectTransform> NameTags = new Dictionary<Transform, RectTransform>();
+
+    [Header("Radar")]
+    [SerializeField] GameObject JetIconParent;
+
+    [SerializeField] GameObject JetIconPrefab;
+
+    [SerializeField] float Scale;
+
+    [SerializeField] float MaxDistanceBetweenIcons;
+
+    [SerializeField] Dictionary<Transform, RectTransform> JetIcons = new Dictionary<Transform, RectTransform>();
+
+    public float AngleOffset;
+
+    private void Start()
+    {
+        GameEvent_Data.Instance.OnPlayerDespawn += OnPlayerLeft;
+
+        GameEvent_Data.Instance.OnPlayerSpawned += OnPlayerJoined;
+    }
+
+    private void OnDestroy()
+    {
+        if (GameEvent_Data.Instance == null)
+            return;
+
+        GameEvent_Data.Instance.OnPlayerDespawn -= OnPlayerLeft;
+
+        GameEvent_Data.Instance.OnPlayerSpawned -= OnPlayerJoined;
+    }
 
     public void EnableUI()
     {
@@ -39,6 +72,32 @@ public class JetUI : MonoBehaviour
     public void DisableUI()
     {
         gameObject.SetActive(false);
+    }
+
+    private void OnPlayerLeft(Transform transform, bool IsLocal)
+    {
+        if (JetIcons.TryGetValue(transform, out RectTransform JetIcon))
+        {
+            Destroy(JetIcon.gameObject);
+
+            JetIcons.Remove(transform);
+        }
+
+        if (NameTags.TryGetValue(transform, out RectTransform NameTag))
+        {
+            Destroy(NameTag.gameObject);
+
+            NameTags.Remove(transform);
+        }
+    }
+
+    private void OnPlayerJoined(Transform transform, bool IsLocal)
+    {
+        if (JetIcons.ContainsKey(transform))
+            return;
+
+        RectTransform JetIconTransform = Instantiate(JetIconPrefab, JetIconParent.transform).GetComponent<RectTransform>();
+        JetIcons.Add(transform, JetIconTransform);
     }
 
     private void UpdateJetConditions()
@@ -79,7 +138,7 @@ public class JetUI : MonoBehaviour
 
         LockState state = GameEvent_Data.Instance.GetLockedJet.State;
 
-        if (state == LockState.Locked ||  state == LockState.Locking)
+        if (state == LockState.Locked || state == LockState.Locking)
             TargetLock.gameObject.SetActive(true);
 
         else
@@ -96,10 +155,72 @@ public class JetUI : MonoBehaviour
         TargetLock.position = screenPos;
     }
 
+    private void UpdateJetIcons()
+    {
+        Transform local = GameEvent_Data.Instance.GetLocalTransform();
+        foreach (Transform tr in GameEvent_Data.Instance.PlayerInstances)
+        {
+            if (tr == null || !JetIcons.TryGetValue(tr, out RectTransform rt))
+                continue;
+
+            Vector2 offset = new Vector2(
+                (tr.position.x - local.position.x) / Scale,
+                (tr.position.z - local.position.z) / Scale
+            );
+            if (offset.magnitude > MaxDistanceBetweenIcons)
+                offset = offset.normalized * MaxDistanceBetweenIcons;
+
+            rt.localPosition = offset;
+            rt.localRotation = Quaternion.Euler(0, 0, -tr.eulerAngles.y + AngleOffset);
+        }
+    }
+
+    private void UpdateJetNames()
+    {
+        Transform local = GameEvent_Data.Instance.GetLocalTransform();
+        Camera cam = Camera.main;
+
+        foreach (Transform tr in GameEvent_Data.Instance.PlayerInstances)
+        {
+            if (tr == null || tr == local)
+                continue;
+
+            if (tr.parent == null || !tr.parent.TryGetComponent(out NetworkedPlayer player))
+                continue;
+
+            if (!NameTags.TryGetValue(tr, out RectTransform nameTag))
+            {
+                nameTag = Instantiate(NamePrefab, PlayerNames.transform);
+                NameTags.Add(tr, nameTag);
+            }
+
+            TextMeshProUGUI nameText = nameTag.GetComponentInChildren<TextMeshProUGUI>();
+
+            if (nameText.text != player.PlayerName)
+                nameText.text = player.PlayerName;
+
+            Vector3 screenPos = cam.WorldToScreenPoint(tr.position);
+
+            if (screenPos.z <= 0)
+            {
+                nameTag.gameObject.SetActive(false);
+                continue;
+            }
+
+            nameTag.gameObject.SetActive(true);
+            screenPos.z = 0;
+            nameTag.position = screenPos;
+        }
+    }
+
     private void Update()
     {
         UpdateLockSystemUI();
 
         UpdateJetConditions();
+
+        UpdateJetIcons();
+
+        UpdateJetNames();
     }
 }

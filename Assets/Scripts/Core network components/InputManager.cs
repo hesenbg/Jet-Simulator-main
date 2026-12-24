@@ -207,6 +207,6 @@ public class InputManager : MonoBehaviour
         Roll = Input.GetAxis("Mouse X");
         Pitch = Input.GetAxis("Mouse Y");
 
-        jetMovement.SetIputs(Thrust, Yaw, Pitch, Roll);
+        jetMovement.SetInputs(Thrust, Yaw, Pitch, Roll);
     }
 }

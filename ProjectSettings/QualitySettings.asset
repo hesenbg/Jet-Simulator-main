@@ -81,7 +81,7 @@ QualitySettings:
     softVegetation: 1
     realtimeReflectionProbes: 0
     billboardsFaceCameraPosition: 1
-    useLegacyDetailDistribution: 1
+    useLegacyDetailDistribution: 0
     adaptiveVsync: 0
     vSyncCount: 0
     realtimeGICPUUsage: 100
@@ -103,14 +103,14 @@ QualitySettings:
     asyncUploadPersistentBuffer: 1
     resolutionScalingFixedDPIFactor: 1
     customRenderPipeline: {fileID: 11400000, guid: 4b83569d67af61e458304325a23e5dfd, type: 2}
-    terrainQualityOverrides: 32
+    terrainQualityOverrides: 255
     terrainPixelError: 1
     terrainDetailDensityScale: 1
-    terrainBasemapDistance: 1000
-    terrainDetailDistance: 80
+    terrainBasemapDistance: 5212
+    terrainDetailDistance: 91
     terrainTreeDistance: 5000
-    terrainBillboardStart: 1500
-    terrainFadeLength: 5
+    terrainBillboardStart: 1444
+    terrainFadeLength: 23.7
     terrainMaxTrees: 50
     excludedTargetPlatforms:
     - Android
